@@ -1,0 +1,45 @@
+:root {
+  /* Primary & Accent */
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-accent: #0f766e;
+
+  /* Neutrals */
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f5f9;
+  --color-border: #cbd5e1;
+  --color-border-subtle: #e2e8f0;
+  --color-text: #0f172a;
+  --color-text-muted: #475569;
+
+  /* Semantic Status */
+  --color-danger: #dc2626;
+  --color-danger-bg: #fee2e2;
+  --color-danger-text: #991b1b;
+  --color-open-bg: #fef3c7;
+  --color-open-text: #92400e;
+  --color-progress-bg: #dbeafe;
+  --color-progress-text: #1e40af;
+  --color-resolved-bg: #dcfce7;
+  --color-resolved-text: #166534;
+
+  /* Typography */
+  --font-size-h1: 1.75rem;
+  --font-size-h2: 1.1rem;
+  --font-size-body: 0.95rem;
+  --font-size-sm: 0.85rem;
+
+  /* Spacing scale */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+
+  /* Radius */
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+}
