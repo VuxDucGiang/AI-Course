@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: dormfix-api
+    runtime: node
+    rootDir: LAB02
+    buildCommand: npm ci && npx prisma generate --schema=server/prisma/schema.prisma && npm run build --workspace=server
+    startCommand: npm run start --workspace=server
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false

@@ -1,0 +1,20 @@
+// Production Prisma schema for Neon / Supabase PostgreSQL
+// Copy over LAB02/server/prisma/schema.prisma when deploying with PostgreSQL.
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Request {
+  id          Int      @id @default(autoincrement())
+  title       String
+  room        String
+  description String   @default("")
+  status      String   @default("open")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}

@@ -141,4 +141,11 @@ describe('DormFix API (/api/requests)', () => {
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ error: 'Invalid JSON payload' });
   });
+
+  it('GET /health checks DB connectivity and sets x-request-id header', async () => {
+    const res = await request(app).get('/health');
+    expect(res.status).toBe(200);
+    expect(res.body).toEqual({ status: 'ok', db: 'ok' });
+    expect(res.headers['x-request-id']).toBeTruthy();
+  });
 });

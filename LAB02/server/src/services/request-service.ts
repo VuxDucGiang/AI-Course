@@ -64,6 +64,15 @@ export async function updateRequest(id: number, data: UpdateRequestInput) {
   });
 }
 
+export async function checkDatabaseHealth(): Promise<boolean> {
+  try {
+    await prisma.$queryRaw`SELECT 1`;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export async function deleteRequest(id: number) {
   const existing = await prisma.request.findUnique({ where: { id } });
   if (!existing) return null;
