@@ -1,0 +1,163 @@
+import { useEffect, useState } from 'react';
+import { RequestForm } from '../components/RequestForm';
+import { MaintenanceRequest, RequestFormValues, RequestStatus } from '../types';
+
+type FilterStatus = 'all' | RequestStatus;
+
+const STATUS_LABELS: Record<RequestStatus, string> = {
+  open: 'Open',
+  in_progress: 'In Progress',
+  resolved: 'Resolved',
+};
+
+export function RequestsPage() {
+  const [requests, setRequests] = useState<MaintenanceRequest[]>([]);
+  const [filter, setFilter] = useState<FilterStatus>('all');
+  const [editing, setEditing] = useState<MaintenanceRequest | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  async function fetchRequests() {
+    try {
+      setError(null);
+      const res = await fetch('/api/requests');
+      if (!res.ok) throw new Error('Failed to load requests');
+      const data: MaintenanceRequest[] = await res.json();
+      setRequests(data);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load requests');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    void fetchRequests();
+  }, []);
+
+  async function handleFormSubmit(values: RequestFormValues) {
+    if (editing) {
+      const res = await fetch(`/api/requests/${editing.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? 'Failed to update request');
+
+      setRequests((prev) => prev.map((item) => (item.id === editing.id ? data : item)));
+      setEditing(null);
+    } else {
+      const res = await fetch('/api/requests', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error ?? 'Failed to create request');
+
+      setRequests((prev) => [data, ...prev]);
+    }
+  }
+
+  async function handleDelete(id: number) {
+    const res = await fetch(`/api/requests/${id}`, { method: 'DELETE' });
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      setError(data.error ?? 'Failed to delete request');
+      return;
+    }
+    setRequests((prev) => prev.filter((item) => item.id !== id));
+    if (editing?.id === id) setEditing(null);
+  }
+
+  const visibleRequests =
+    filter === 'all' ? requests : requests.filter((r) => r.status === filter);
+
+  return (
+    <div className="container">
+      <header className="page-header">
+        <h1>DormFix</h1>
+        <p>Dormitory maintenance requests &amp; repair tracker</p>
+      </header>
+
+      <RequestForm
+        editingRequest={editing}
+        onSubmit={handleFormSubmit}
+        onCancelEdit={() => setEditing(null)}
+      />
+
+      <section className="list-section">
+        <div className="list-toolbar">
+          <h2>Requests ({visibleRequests.length})</h2>
+          <label className="filter-label">
+            Status:
+            <select
+              value={filter}
+              onChange={(e) => setFilter(e.target.value as FilterStatus)}
+            >
+              <option value="all">All</option>
+              <option value="open">Open</option>
+              <option value="in_progress">In Progress</option>
+              <option value="resolved">Resolved</option>
+            </select>
+          </label>
+        </div>
+
+        {error && (
+          <p className="error-text" role="alert">
+            {error}
+          </p>
+        )}
+
+        {loading ? (
+          <p className="muted">Loading requests...</p>
+        ) : requests.length === 0 ? (
+          <p className="muted">No maintenance requests yet.</p>
+        ) : visibleRequests.length === 0 ? (
+          <p className="muted">No matching requests.</p>
+        ) : (
+          <div className="request-list">
+            {visibleRequests.map((item) => (
+              <article key={item.id} className="card request-card">
+                <div className="request-top">
+                  <div>
+                    <span className="room-tag">Room {item.room}</span>
+                    <h3>{item.title}</h3>
+                  </div>
+                  <span className={`status-badge status-${item.status}`}>
+                    {STATUS_LABELS[item.status]}
+                  </span>
+                </div>
+
+                {item.description && <p className="request-desc">{item.description}</p>}
+
+                <div className="request-footer">
+                  <span className="muted">
+                    Created {new Date(item.createdAt).toLocaleDateString()}
+                  </span>
+                  <div className="card-actions">
+                    <button
+                      type="button"
+                      className="btn-secondary"
+                      onClick={() => setEditing(item)}
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      className="btn-danger"
+                      onClick={() => void handleDelete(item.id)}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+    </div>
+  );
+}
