@@ -37,6 +37,7 @@ npx prisma db push                 # inside server/: sync schema to local SQLite
 - Validate every request body with `zod` in the route before calling services.
 - Return all API errors as `{ "error": "<message>" }` with the appropriate HTTP status (`400`, `404`, `500`).
 - Use kebab-case for backend filenames and PascalCase for React components.
+- Use only the tokens in `client/src/styles/tokens.css` for colours and spacing.
 - Only implement what is asked. List suggestions separately.
 
 ## Workflow rules for the agent

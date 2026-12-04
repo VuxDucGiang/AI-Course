@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { RequestForm } from '../components/RequestForm';
+import { StatsBar } from '../components/StatsBar';
 import { MaintenanceRequest, RequestFormValues, RequestStatus } from '../types';
 
 type FilterStatus = 'all' | RequestStatus;
@@ -12,11 +13,19 @@ const STATUS_LABELS: Record<RequestStatus, string> = {
 
 export function RequestsPage() {
   const [requests, setRequests] = useState<MaintenanceRequest[]>([]);
+  const [stats, setStats] = useState<{ total: number; open: number; in_progress: number; resolved: number } | null>(null);
   const [filter, setFilter] = useState<FilterStatus>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [editing, setEditing] = useState<MaintenanceRequest | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  async function fetchStats() {
+    const res = await fetch('/api/requests/stats');
+    if (res.ok) {
+      setStats(await res.json());
+    }
+  }
 
   async function fetchRequests() {
     try {
@@ -25,6 +34,7 @@ export function RequestsPage() {
       if (!res.ok) throw new Error('Failed to load requests');
       const data: MaintenanceRequest[] = await res.json();
       setRequests(data);
+      await fetchStats();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load requests');
     } finally {
@@ -48,6 +58,7 @@ export function RequestsPage() {
 
       setRequests((prev) => prev.map((item) => (item.id === editing.id ? data : item)));
       setEditing(null);
+      await fetchStats();
     } else {
       const res = await fetch('/api/requests', {
         method: 'POST',
@@ -58,6 +69,7 @@ export function RequestsPage() {
       if (!res.ok) throw new Error(data.error ?? 'Failed to create request');
 
       setRequests((prev) => [data, ...prev]);
+      await fetchStats();
     }
   }
 
@@ -70,6 +82,7 @@ export function RequestsPage() {
     }
     setRequests((prev) => prev.filter((item) => item.id !== id));
     if (editing?.id === id) setEditing(null);
+    await fetchStats();
   }
 
   const normalizedQuery = searchQuery.trim().toLowerCase();
@@ -88,6 +101,8 @@ export function RequestsPage() {
         <h1>DormFix</h1>
         <p>Dormitory maintenance requests &amp; repair tracker</p>
       </header>
+
+      <StatsBar stats={stats} />
 
       <RequestForm
         editingRequest={editing}
