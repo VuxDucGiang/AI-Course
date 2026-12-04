@@ -3,6 +3,8 @@ import { RequestForm } from '../components/RequestForm';
 import { StatsBar } from '../components/StatsBar';
 import { MaintenanceRequest, RequestFormValues, RequestStatus } from '../types';
 
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined) ?? '';
+
 type FilterStatus = 'all' | RequestStatus;
 
 const STATUS_LABELS: Record<RequestStatus, string> = {
@@ -21,7 +23,7 @@ export function RequestsPage() {
   const [error, setError] = useState<string | null>(null);
 
   async function fetchStats() {
-    const res = await fetch('/api/requests/stats');
+    const res = await fetch(`${API_BASE}/api/requests/stats`);
     if (res.ok) {
       setStats(await res.json());
     }
@@ -30,7 +32,7 @@ export function RequestsPage() {
   async function fetchRequests() {
     try {
       setError(null);
-      const res = await fetch('/api/requests');
+      const res = await fetch(`${API_BASE}/api/requests`);
       if (!res.ok) throw new Error('Failed to load requests');
       const data: MaintenanceRequest[] = await res.json();
       setRequests(data);
@@ -48,7 +50,7 @@ export function RequestsPage() {
 
   async function handleFormSubmit(values: RequestFormValues) {
     if (editing) {
-      const res = await fetch(`/api/requests/${editing.id}`, {
+      const res = await fetch(`${API_BASE}/api/requests/${editing.id}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(values),
@@ -60,7 +62,7 @@ export function RequestsPage() {
       setEditing(null);
       await fetchStats();
     } else {
-      const res = await fetch('/api/requests', {
+      const res = await fetch(`${API_BASE}/api/requests`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(values),
@@ -74,7 +76,7 @@ export function RequestsPage() {
   }
 
   async function handleDelete(id: number) {
-    const res = await fetch(`/api/requests/${id}`, { method: 'DELETE' });
+    const res = await fetch(`${API_BASE}/api/requests/${id}`, { method: 'DELETE' });
     if (!res.ok) {
       const data = await res.json().catch(() => ({}));
       setError(data.error ?? 'Failed to delete request');
