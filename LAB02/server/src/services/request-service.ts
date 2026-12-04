@@ -24,6 +24,21 @@ export async function listRequests(status?: RequestStatus) {
   });
 }
 
+export async function getRequestStats() {
+  const [open, inProgress, resolved] = await Promise.all([
+    prisma.request.count({ where: { status: 'open' } }),
+    prisma.request.count({ where: { status: 'in_progress' } }),
+    prisma.request.count({ where: { status: 'resolved' } }),
+  ]);
+
+  return {
+    total: open + inProgress + resolved,
+    open,
+    in_progress: inProgress,
+    resolved,
+  };
+}
+
 export async function getRequestById(id: number) {
   return prisma.request.findUnique({ where: { id } });
 }

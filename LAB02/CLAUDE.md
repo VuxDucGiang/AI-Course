@@ -16,6 +16,8 @@ DormFix – Dormitory maintenance request tracker (CRUD + status tracking). Full
 ```bash
 npm install                        # install all workspaces from LAB02/
 npm run dev                        # start client (5173) + server (3000)
+npm test                           # run server + client unit/API tests
+npm run test:e2e                   # run Playwright E2E tests
 npm run build                      # build server and client TypeScript + Vite
 npx prisma generate                # inside server/: generate Prisma Client
 npx prisma db push                 # inside server/: sync schema to local SQLite
@@ -44,3 +46,4 @@ npx prisma db push                 # inside server/: sync schema to local SQLite
 - Never read, print, or commit `.env` files or secrets.
 - If something is unclear in `docs/PRD.md`, ask instead of guessing.
 - Always review `git diff` line by line before committing; keep changes scoped to one user story.
+- Never change tests to make them pass without asking.
