@@ -32,9 +32,18 @@ function parseId(rawId: string): number | null {
   return Number.isInteger(id) && id > 0 ? id : null;
 }
 
-requestsRouter.get('/', async (_req, res, next) => {
+const statusFilterSchema = z.enum(['open', 'in_progress', 'resolved']).optional();
+
+requestsRouter.get('/', async (req, res, next) => {
   try {
-    const items = await listRequests();
+    const rawStatus = typeof req.query.status === 'string' ? req.query.status : undefined;
+    const parsedStatus = statusFilterSchema.safeParse(rawStatus);
+    if (!parsedStatus.success) {
+      res.status(400).json({ error: 'Invalid status filter' });
+      return;
+    }
+
+    const items = await listRequests(parsedStatus.data);
     res.json(items);
   } catch (err) {
     next(err);

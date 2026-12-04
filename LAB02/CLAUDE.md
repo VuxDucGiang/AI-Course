@@ -43,3 +43,4 @@ npx prisma db push                 # inside server/: sync schema to local SQLite
 - Never commit directly to `main`; never run `git push --force`.
 - Never read, print, or commit `.env` files or secrets.
 - If something is unclear in `docs/PRD.md`, ask instead of guessing.
+- Always review `git diff` line by line before committing; keep changes scoped to one user story.
