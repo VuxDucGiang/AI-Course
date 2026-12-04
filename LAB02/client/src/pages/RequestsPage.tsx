@@ -13,6 +13,7 @@ const STATUS_LABELS: Record<RequestStatus, string> = {
 export function RequestsPage() {
   const [requests, setRequests] = useState<MaintenanceRequest[]>([]);
   const [filter, setFilter] = useState<FilterStatus>('all');
+  const [searchQuery, setSearchQuery] = useState('');
   const [editing, setEditing] = useState<MaintenanceRequest | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -71,8 +72,15 @@ export function RequestsPage() {
     if (editing?.id === id) setEditing(null);
   }
 
-  const visibleRequests =
-    filter === 'all' ? requests : requests.filter((r) => r.status === filter);
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visibleRequests = requests.filter((r) => {
+    const matchesStatus = filter === 'all' || r.status === filter;
+    const matchesSearch =
+      !normalizedQuery ||
+      r.title.toLowerCase().includes(normalizedQuery) ||
+      r.room.toLowerCase().includes(normalizedQuery);
+    return matchesStatus && matchesSearch;
+  });
 
   return (
     <div className="container">
@@ -90,18 +98,27 @@ export function RequestsPage() {
       <section className="list-section">
         <div className="list-toolbar">
           <h2>Requests ({visibleRequests.length})</h2>
-          <label className="filter-label">
-            Status:
-            <select
-              value={filter}
-              onChange={(e) => setFilter(e.target.value as FilterStatus)}
-            >
-              <option value="all">All</option>
-              <option value="open">Open</option>
-              <option value="in_progress">In Progress</option>
-              <option value="resolved">Resolved</option>
-            </select>
-          </label>
+          <div className="toolbar-controls">
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search title or room..."
+              aria-label="Search requests"
+            />
+            <label className="filter-label">
+              Status:
+              <select
+                value={filter}
+                onChange={(e) => setFilter(e.target.value as FilterStatus)}
+              >
+                <option value="all">All</option>
+                <option value="open">Open</option>
+                <option value="in_progress">In Progress</option>
+                <option value="resolved">Resolved</option>
+              </select>
+            </label>
+          </div>
         </div>
 
         {error && (
