@@ -15,8 +15,11 @@ export interface UpdateRequestInput {
   status?: 'open' | 'in_progress' | 'resolved';
 }
 
-export async function listRequests() {
+export type RequestStatus = 'open' | 'in_progress' | 'resolved';
+
+export async function listRequests(status?: RequestStatus) {
   return prisma.request.findMany({
+    where: status ? { status } : undefined,
     orderBy: { createdAt: 'desc' },
   });
 }
