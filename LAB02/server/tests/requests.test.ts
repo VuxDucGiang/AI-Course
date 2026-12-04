@@ -115,4 +115,30 @@ describe('DormFix API (/api/requests)', () => {
       resolved: 1,
     });
   });
+
+  it('sets security headers and hides x-powered-by', async () => {
+    const res = await request(app).get('/api/health');
+    expect(res.headers['x-powered-by']).toBeUndefined();
+    expect(res.headers['x-content-type-options']).toBe('nosniff');
+    expect(res.headers['x-frame-options']).toBe('DENY');
+    expect(res.headers['referrer-policy']).toBe('no-referrer');
+  });
+
+  it('restricts CORS origin instead of allowing wildcard', async () => {
+    const allowed = await request(app).get('/api/health').set('Origin', 'http://localhost:5173');
+    expect(allowed.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+
+    const blocked = await request(app).get('/api/health').set('Origin', 'https://evil.example');
+    expect(blocked.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
+  it('returns 400 on malformed JSON without leaking stack trace', async () => {
+    const res = await request(app)
+      .post('/api/requests')
+      .set('Content-Type', 'application/json')
+      .send('{"title": bad-json}');
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: 'Invalid JSON payload' });
+  });
 });

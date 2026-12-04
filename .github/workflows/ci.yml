@@ -19,6 +19,8 @@ jobs:
           cache: npm
           cache-dependency-path: LAB02/package-lock.json
       - run: npm ci
+      - run: npm audit --audit-level=high
+        continue-on-error: true
       - run: cp .env.example server/.env
       - run: npx prisma generate --schema=server/prisma/schema.prisma
       - run: npx prisma db push --schema=server/prisma/schema.prisma
@@ -26,3 +28,11 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+
+  security:
+    runs-on: ubuntu-latest
+    container: semgrep/semgrep
+    steps:
+      - uses: actions/checkout@v4
+      - run: semgrep scan --config auto --error
+        continue-on-error: true
